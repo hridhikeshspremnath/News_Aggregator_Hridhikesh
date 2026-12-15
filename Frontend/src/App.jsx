@@ -4,11 +4,12 @@ import ArticleCard from "./components/ArticleCard";
 import ReaderModal from "./components/ReaderModal";
 import Quiz from "./components/Quiz";
 import LocalBot from "./components/LocalBot";
+import You from "./components/You";
 import Icon, { Logo } from "./components/Icon";
 
 const CATS = [["all", "Top", "home"], ["tech", "Tech", "cpu"], ["finance", "Finance", "trend"], ["global", "Global", "globe"], ["sports", "Sports", "pulse"]];
 const SIDE = [["local", "Around You", "pin"]];
-const MORE = [["saved", "Saved", "bookmark"], ["history", "History", "clock"]];
+
 
 export default function App() {
   const [view, setView] = useState("all"); // a category key, or saved/history/local
@@ -19,14 +20,16 @@ export default function App() {
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null);
   const [saved, setSaved] = useState(new Set());
-  const [list, setList] = useState([]);
+    const [profile, setProfile] = useState(null);
   const [stats, setStats] = useState({ total_points: 0, streak: 0, today_done: false });
   const sentinel = useRef(null);
   const isFeed = CATS.some(([k]) => k === view);
 
   const refreshSaved = useCallback(() => api.bookmarks().then((b) => setSaved(new Set(b.map((x) => x.article.id)))).catch(() => {}), []);
+  const refreshProfile = useCallback(() => api.me().then(setProfile).catch(() => {}), []);
   const refreshStats = useCallback(() => api.quizStats().then(setStats).catch(() => {}), []);
-  useEffect(() => { refreshSaved(); refreshStats(); }, [refreshSaved, refreshStats]);
+  useEffect(() => { refreshSaved(); refreshStats(); refreshProfile(); }, [refreshSaved, refreshStats, refreshProfile]);
+  useEffect(() => { refreshProfile(); }, [stats.total_points, saved.size, refreshProfile]);
 
   const load = useCallback(async (category, p) => {
     setLoading(true); setError("");
@@ -49,17 +52,12 @@ export default function App() {
     return () => io.disconnect();
   }, [isFeed, hasMore, loading, page, view, load]);
 
-  useEffect(() => {
-    if (view === "saved") api.bookmarks().then((d) => setList(d.map((x) => x.article)));
-    if (view === "history") api.history().then((d) => setList(d.map((x) => x.article)));
-  }, [view]);
-
   const openArticle = (a) => { setOpen(a); api.addHistory(a.id).catch(() => {}); };
   const toggleSave = async (a) => {
     const wasSaved = saved.has(a.id);
     if (wasSaved) await api.removeBookmark(a.id); else await api.addBookmark(a.id);
     await refreshSaved();
-    if (view === "saved" && wasSaved) setList((l) => l.filter((x) => x.id !== a.id));
+    
   };
 
   const cards = (arr) => arr.map((a) => (
@@ -70,20 +68,17 @@ export default function App() {
       <span className="ico"><Icon name={i} /></span><span className="lbl">{l}</span>
     </button>
   );
-  const title = [...CATS, ...SIDE, ...MORE].find(([k]) => k === view)?.[1];
+  const title = [...CATS, ...SIDE, ["you", "You"]].find(([k]) => k === view)?.[1];
 
   return (
     <div className="shell">
       <aside className="side">
-        <div className="logo"><Logo /><span>NewsFlow</span></div>
+        <button className="logo" onClick={() => { setView("all"); window.scrollTo({ top: 0 }); }} title="Home"><Logo /><span>NewsFlow</span></button>
         <nav>{SIDE.map(NavBtn)}</nav>
-        <div className="me">
-          <div className="me-head">
-            <div className="avatar"><Icon name="user" size={18} /></div>
-            <div><b>You</b><div className="muted">Lv {Math.floor(stats.total_points / 50) + 1} · {stats.total_points} pts</div></div>
-          </div>
-          <div className="me-links">{MORE.map(NavBtn)}</div>
-        </div>
+        <button className={`me ${view === "you" ? "on" : ""}`} onClick={() => { setView("you"); window.scrollTo({ top: 0 }); }}>
+          <div className="avatar"><Icon name="user" size={18} /></div>
+          <div className="me-txt"><b>{profile?.name || "You"}</b><div className="muted">Lv {profile?.level ?? 1} · {profile?.points ?? 0} pts</div></div>
+        </button>
       </aside>
 
       <main className="feed">
@@ -101,7 +96,7 @@ export default function App() {
             <div ref={sentinel} style={{ height: 1 }} />
           </>
         )}
-        {(view === "saved" || view === "history") && (list.length ? cards(list) : <p className="muted center">Nothing here yet.</p>)}
+        {view === "you" && <You profile={profile} onProfile={refreshProfile} savedCount={saved.size} renderCards={cards} />}
         {view === "local" && <LocalBot />}
       </main>
 

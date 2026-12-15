@@ -107,3 +107,15 @@ svg { display:block; }
   .nav { flex-direction:column; gap:2px; padding:6px 6px; font-size:.6rem; width:auto; } .me-links .nav { padding:6px; font-size:.6rem; }
   .feed { padding-bottom:160px; } .quiz-dock { bottom:76px; right:12px; } .quiz-fab span { display:none; }
 }
+
+.logo { width:100%; text-align:left; color:var(--ink); } .logo:hover { opacity:.85; }
+.me { display:flex; gap:10px; align-items:center; width:100%; text-align:left; padding:12px; border-radius:10px; border-top:1px solid var(--bd); border-radius:10px; margin-top:8px; font-size:.9rem; }
+.me:hover, .me.on { background:var(--card2); } .me-txt { min-width:0; } .me-txt b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.profile, .switcher { margin-bottom:16px; } .p-top { display:flex; gap:12px; align-items:center; margin-bottom:14px; } .grow { flex:1; }
+.big-av { width:54px; height:54px; flex:none; }
+.scorecard.four { grid-template-columns:repeat(4,1fr); }
+.scorecard.four span { font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ulist { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.ulist button { display:flex; align-items:center; gap:6px; padding:7px 14px; border:1px solid var(--bd); border-radius:999px; font-size:.88rem; color:var(--mut); }
+.ulist button:hover:not(:disabled) { color:var(--ink); border-color:#55555c; } .ulist button.on { background:var(--acc); color:var(--on); border-color:var(--acc); }
+@media (max-width:820px) { .me { border:none; margin:0; padding:6px; flex-direction:column; gap:2px; font-size:.6rem; } .me-txt .muted { display:none; } }
