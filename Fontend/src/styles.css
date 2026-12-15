@@ -1,0 +1,46 @@
+:root { --bg:#f6f7f9; --card:#fff; --ink:#15181d; --mut:#6b7280; --acc:#2563eb; --bd:#e5e7eb; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
+button { font: inherit; cursor: pointer; border:1px solid var(--bd); background:#fff; border-radius:8px; padding:6px 12px; }
+button:hover:not(:disabled) { border-color: var(--acc); color: var(--acc); }
+button:disabled { opacity:.6; cursor:default; }
+header { display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:#fff; border-bottom:1px solid var(--bd); flex-wrap:wrap; gap:8px; }
+h1 { margin:0; font-size:1.3rem; color:var(--acc); }
+.views, .tabs { display:flex; gap:6px; overflow-x:auto; }
+.views button.on, .tabs button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+.tabs { position:sticky; top:0; z-index:10; background:#fff; padding:10px 24px; border-bottom:1px solid var(--bd); }
+.tabs button { border-radius:999px; }
+main { max-width:1100px; margin:0 auto; padding:20px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap:18px; align-items:start; }
+.card { background:var(--card); border:1px solid var(--bd); border-radius:12px; overflow:hidden; cursor:pointer; transition: box-shadow .15s; }
+.card:hover { box-shadow:0 6px 20px rgba(0,0,0,.08); }
+.card img { width:100%; height:170px; object-fit:cover; display:block; background:#e5e7eb; }
+.card .body { padding:14px; }
+.card h3 { margin:6px 0; font-size:1.05rem; line-height:1.3; }
+.card p { color:var(--mut); font-size:.9rem; margin:0 0 10px; }
+.card.expanded { border-color:var(--acc); }
+.summary { margin:6px 0 12px; padding-left:18px; font-size:.9rem; animation: fade .3s; }
+.summary li { margin-bottom:6px; }
+@keyframes fade { from { opacity:0; transform:translateY(-4px);} to {opacity:1;} }
+.meta { display:flex; gap:6px; font-size:.78rem; color:var(--mut); align-items:center; flex-wrap:wrap; }
+.tag { text-transform:capitalize; padding:2px 8px; border-radius:999px; color:#fff; background:#64748b; font-weight:600; }
+.tag.tech { background:#7c3aed; } .tag.finance { background:#059669; } .tag.global { background:#2563eb; } .tag.sports { background:#ea580c; }
+.actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.muted { color:var(--mut); } .err { color:#b91c1c; }
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+.modal { background:#fff; border-radius:14px; max-width:720px; width:100%; max-height:90vh; overflow:auto; padding:24px; position:relative; }
+.modal img { width:100%; max-height:300px; object-fit:cover; border-radius:10px; margin-bottom:12px; }
+.modal .lead { font-weight:600; }
+.close { position:absolute; top:12px; right:12px; }
+.panel { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:22px; max-width:720px; margin:0 auto; }
+.q { margin:16px 0; } .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.opts button.on { background:#dbeafe; border-color:var(--acc); } .opts button.right { background:#dcfce7; border-color:#16a34a; } .opts button.wrong { background:#fee2e2; border-color:#dc2626; }
+.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+.primary:hover:not(:disabled) { color:#fff; opacity:.9; }
+.score { font-size:1.1rem; font-weight:700; color:#16a34a; } .stats { color:var(--mut); }
+.row { display:flex; gap:8px; } .row input { flex:1; padding:8px 10px; border:1px solid var(--bd); border-radius:8px; font:inherit; }
+.chat { min-height:120px; max-height:260px; overflow:auto; margin:14px 0; display:flex; flex-direction:column; gap:8px; }
+.bubble { background:#f1f5f9; padding:8px 12px; border-radius:12px; max-width:85%; white-space:pre-line; align-self:flex-start; }
+.bubble.me { background:var(--acc); color:#fff; align-self:flex-end; }
+.chips { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; } .chips button { border-radius:999px; font-size:.85rem; }
+.brief li { margin-bottom:10px; } .link { border:none; background:none; color:var(--acc); font-size:.8rem; }
