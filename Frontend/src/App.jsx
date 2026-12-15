@@ -60,8 +60,8 @@ export default function App() {
     
   };
 
-  const cards = (arr) => arr.map((a) => (
-    <ArticleCard key={a.id} article={a} saved={saved.has(a.id)} onOpen={openArticle} onSave={toggleSave} />
+  const cards = (arr, firstLead = false) => arr.map((a, i) => (
+    <ArticleCard key={a.id} article={a} lead={firstLead && i === 0} saved={saved.has(a.id)} onOpen={openArticle} onSave={toggleSave} />
   ));
   const NavBtn = ([k, l, i]) => (
     <button key={k} className={`nav ${view === k ? "on" : ""}`} onClick={() => { setView(k); window.scrollTo({ top: 0 }); }}>
@@ -82,6 +82,16 @@ export default function App() {
       </aside>
 
       <main className="feed">
+        {isFeed && (
+          <>
+            <div className="masthead"><span>{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span><span>Front page</span></div>
+            {items.length > 0 && (
+              <div className="ticker"><b>LIVE</b>
+                <div className="track">{[...items.slice(0, 8), ...items.slice(0, 8)].map((a, i) => <span key={i} onClick={() => openArticle(a)}>{a.title}</span>)}</div>
+              </div>
+            )}
+          </>
+        )}
         {isFeed ? (
           <div className="tabs">
             {CATS.map(([k, l]) => <button key={k} className={view === k ? "on" : ""} onClick={() => { setView(k); window.scrollTo({ top: 0 }); }}>{l}</button>)}
@@ -89,7 +99,7 @@ export default function App() {
         ) : <h2 className="page-title">{title}</h2>}
         {isFeed && (
           <>
-            {cards(items)}
+            {cards(items, true)}
             {error && <p className="err">{error}</p>}
             {loading && <div className="skeleton" />}
             {!hasMore && !loading && items.length > 0 && <p className="muted center">You're all caught up</p>}

@@ -5,12 +5,12 @@ import Icon from "./Icon";
 export function timeAgo(iso) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
   if (isNaN(s)) return "";
-  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86400)}d`;
+  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
 }
 
-export default function ArticleCard({ article: a, saved, onOpen, onSave }) {
+export default function ArticleCard({ article: a, saved, lead, onOpen, onSave }) {
   const [bullets, setBullets] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -22,30 +22,31 @@ export default function ArticleCard({ article: a, saved, onOpen, onSave }) {
   };
 
   return (
-    <article className="post">
-      <header className="post-head">
-        <div className={`ring ${a.category}`}><div className="av">{(a.source || "N")[0].toUpperCase()}</div></div>
-        <div className="who"><b>{a.source || "News"}</b><span className="muted"> · {timeAgo(a.published_at)}</span></div>
-        <span className={`tag ${a.category}`}>{a.category}</span>
-      </header>
+    <article className={`post ${lead ? "lead" : ""}`}>
       {a.image_url && (
-        <img className="post-img" src={a.image_url} alt="" loading="lazy" onClick={() => onOpen(a)}
-          onError={(e) => (e.currentTarget.style.display = "none")} />
+        <div className="post-media" onClick={() => onOpen(a)}>
+          <img src={a.image_url} alt="" loading="lazy" onError={(e) => (e.currentTarget.parentNode.style.display = "none")} />
+          {lead && <span className="badge">Top story</span>}
+        </div>
       )}
-      <div className="bar">
-        <button className="ib" title="Summarize" onClick={summarize} disabled={busy}><Icon name="spark" /></button>
-        <button className="ib" title="Read" onClick={() => onOpen(a)}><Icon name="book" /></button>
-        <button className={`ib right ${saved ? "on" : ""}`} title="Bookmark" onClick={() => onSave(a)}><Icon name="bookmark" fill={saved} /></button>
-      </div>
       <div className="cap">
+        <div className="kicker">
+          <span className={`k ${a.category}`}>{a.category}</span>
+          <span>{a.source}</span>
+          <span className="dim">{timeAgo(a.published_at)}</span>
+        </div>
         <h3 onClick={() => onOpen(a)}>{a.title}</h3>
         {bullets ? (
           <div className="summary-box">
-            <div className="sum-title">AI summary</div>
-            <ul>{bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>
+            <div className="sum-title">In brief</div>
+            <ol>{bullets.map((b, i) => <li key={i}>{b}</li>)}</ol>
           </div>
         ) : <p>{a.description}</p>}
-        <button className="more" onClick={summarize} disabled={busy}>{busy ? "Summarising…" : bullets ? "Hide summary" : "Summarize"}</button>
+        <div className="tools">
+          <button onClick={summarize} disabled={busy}><Icon name="spark" size={16} /> {busy ? "Summarising…" : bullets ? "Hide brief" : "Summarize"}</button>
+          <button onClick={() => onOpen(a)}><Icon name="book" size={16} /> Read</button>
+          <button className={`save ${saved ? "on" : ""}`} onClick={() => onSave(a)} title="Bookmark"><Icon name="bookmark" size={16} fill={saved} /> {saved ? "Saved" : "Save"}</button>
+        </div>
       </div>
     </article>
   );
