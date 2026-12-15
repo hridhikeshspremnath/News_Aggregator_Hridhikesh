@@ -21,7 +21,15 @@ svg { display:block; }
 .me-links .nav { padding:9px 12px; font-size:.92rem; }
 
 .feed { width:100%; max-width:540px; margin:0 auto; padding:28px 12px 120px; }
+.tabs { top:0; }
 .page-title { margin:0 0 16px; font-size:1.05rem; font-weight:600; color:var(--mut); text-transform:uppercase; letter-spacing:1px; }
+
+/* horizontal sticky category bar */
+.tabs { position:sticky; top:0; z-index:20; display:flex; gap:8px; overflow-x:auto; padding:12px 0; margin:-12px 0 14px; background:var(--bg); border-bottom:1px solid var(--bd); scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs button { flex:none; padding:7px 16px; border-radius:999px; border:1px solid var(--bd); color:var(--mut); font-size:.88rem; transition:all .15s; }
+.tabs button:hover { color:var(--ink); border-color:#55555c; }
+.tabs button.on { background:var(--acc); color:var(--on); border-color:var(--acc); font-weight:600; }
 
 /* post */
 .post { background:var(--card); border:1px solid var(--bd); border-radius:12px; margin-bottom:26px; overflow:hidden; animation:rise .35s ease both; }

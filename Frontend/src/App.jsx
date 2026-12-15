@@ -6,7 +6,8 @@ import Quiz from "./components/Quiz";
 import LocalBot from "./components/LocalBot";
 import Icon, { Logo } from "./components/Icon";
 
-const CATS = [["all", "Top", "home"], ["tech", "Tech", "cpu"], ["finance", "Finance", "trend"], ["global", "Global", "globe"], ["sports", "Sports", "pulse"], ["local", "Around You", "pin"]];
+const CATS = [["all", "Top", "home"], ["tech", "Tech", "cpu"], ["finance", "Finance", "trend"], ["global", "Global", "globe"], ["sports", "Sports", "pulse"]];
+const SIDE = [["local", "Around You", "pin"]];
 const MORE = [["saved", "Saved", "bookmark"], ["history", "History", "clock"]];
 
 export default function App() {
@@ -21,7 +22,7 @@ export default function App() {
   const [list, setList] = useState([]);
   const [stats, setStats] = useState({ total_points: 0, streak: 0, today_done: false });
   const sentinel = useRef(null);
-  const isFeed = ["all", "tech", "finance", "global", "sports"].includes(view);
+  const isFeed = CATS.some(([k]) => k === view);
 
   const refreshSaved = useCallback(() => api.bookmarks().then((b) => setSaved(new Set(b.map((x) => x.article.id)))).catch(() => {}), []);
   const refreshStats = useCallback(() => api.quizStats().then(setStats).catch(() => {}), []);
@@ -69,13 +70,13 @@ export default function App() {
       <span className="ico"><Icon name={i} /></span><span className="lbl">{l}</span>
     </button>
   );
-  const title = [...CATS, ...MORE].find(([k]) => k === view)?.[1];
+  const title = [...CATS, ...SIDE, ...MORE].find(([k]) => k === view)?.[1];
 
   return (
     <div className="shell">
       <aside className="side">
         <div className="logo"><Logo /><span>NewsFlow</span></div>
-        <nav>{CATS.map(NavBtn)}</nav>
+        <nav>{SIDE.map(NavBtn)}</nav>
         <div className="me">
           <div className="me-head">
             <div className="avatar"><Icon name="user" size={18} /></div>
@@ -86,7 +87,11 @@ export default function App() {
       </aside>
 
       <main className="feed">
-        <h2 className="page-title">{title}</h2>
+        {isFeed ? (
+          <div className="tabs">
+            {CATS.map(([k, l]) => <button key={k} className={view === k ? "on" : ""} onClick={() => { setView(k); window.scrollTo({ top: 0 }); }}>{l}</button>)}
+          </div>
+        ) : <h2 className="page-title">{title}</h2>}
         {isFeed && (
           <>
             {cards(items)}
