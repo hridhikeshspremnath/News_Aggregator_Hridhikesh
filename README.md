@@ -16,7 +16,7 @@ cp .env.example .env        # add your GNews API key (optional: mock data is use
 .venv\Scripts\python -m uvicorn app.main:app --reload
 
 # 3. Frontend (http://localhost:5173)
-cd Fontend && npm install && npm run dev
+cd Frontend && npm install && npm run dev
 ```
 Tests: `cd Backend && .venv\Scripts\python -m pytest`
 
