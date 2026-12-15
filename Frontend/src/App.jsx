@@ -8,6 +8,13 @@ import You from "./components/You";
 import Icon, { Logo } from "./components/Icon";
 
 const CATS = [["all", "Top", "home"], ["tech", "Tech", "cpu"], ["finance", "Finance", "trend"], ["global", "Global", "globe"], ["sports", "Sports", "pulse"]];
+const SECTION = {
+  all: ["Front page", "Today's top stories"],
+  tech: ["Technology", "What's new in Tech"],
+  finance: ["Finance", "What's moving in Finance"],
+  global: ["World", "What's happening around the World"],
+  sports: ["Sports", "What's new in Sports"],
+};
 const SIDE = [["local", "Around You", "pin"]];
 
 
@@ -23,6 +30,10 @@ export default function App() {
     const [profile, setProfile] = useState(null);
   const [stats, setStats] = useState({ total_points: 0, streak: 0, today_done: false });
   const sentinel = useRef(null);
+  const order = ["all", "tech", "finance", "global", "sports", "local", "you"];
+  const prevView = useRef(view);
+  const dir = order.indexOf(view) >= order.indexOf(prevView.current) ? "next" : "prev";
+  useEffect(() => { prevView.current = view; }, [view]);
   const isFeed = CATS.some(([k]) => k === view);
 
   const refreshSaved = useCallback(() => api.bookmarks().then((b) => setSaved(new Set(b.map((x) => x.article.id)))).catch(() => {}), []);
@@ -84,7 +95,7 @@ export default function App() {
       <main className="feed">
         {isFeed && (
           <>
-            <div className="masthead"><span>{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span><span>Front page</span></div>
+            <div className="masthead"><span>{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span><span>{SECTION[view]?.[0] || "Front page"}</span></div>
             {items.length > 0 && (
               <div className="ticker"><b>LIVE</b>
                 <div className="track">{[...items.slice(0, 8), ...items.slice(0, 8)].map((a, i) => <span key={i} onClick={() => openArticle(a)}>{a.title}</span>)}</div>
@@ -97,8 +108,10 @@ export default function App() {
             {CATS.map(([k, l]) => <button key={k} className={view === k ? "on" : ""} onClick={() => { setView(k); window.scrollTo({ top: 0 }); }}>{l}</button>)}
           </div>
         ) : <h2 className="page-title">{title}</h2>}
+        <div className={`page flip-${dir}`} key={view}>
         {isFeed && (
           <>
+            <div className="section-head"><small>Section · {SECTION[view][0]}</small><h2>{SECTION[view][1]}</h2></div>
             {cards(items, true)}
             {error && <p className="err">{error}</p>}
             {loading && <div className="skeleton" />}
@@ -108,6 +121,7 @@ export default function App() {
         )}
         {view === "you" && <You profile={profile} onProfile={refreshProfile} savedCount={saved.size} renderCards={cards} />}
         {view === "local" && <LocalBot />}
+        </div>
       </main>
 
       <Quiz stats={stats} onDone={refreshStats} />
