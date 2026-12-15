@@ -23,15 +23,15 @@ export default function LocalBot() {
   if (city === null) return <p className="muted">Loading…</p>;
   if (!city) return (
     <section className="panel">
-      <h2>Your locality</h2>
-      <p className="muted">Tell me where you are and I'll brief you on what's happening nearby.</p>
+      <h2>What's around you</h2>
+      <p className="muted">Tell me where you are and I'll show what's going on around you.</p>
       <form onSubmit={save} className="row"><input value={input} onChange={(e) => setInput(e.target.value)} placeholder="e.g. Kochi" /><button className="primary">Save</button></form>
     </section>
   );
 
   return (
     <section className="panel">
-      <h2>📍 {city} briefing <button className="link" onClick={() => setCity("")}>change</button></h2>
+      <h2>Around {city} <button className="link" onClick={() => setCity("")}>change</button></h2>
       <ol className="brief">{brief.map((b) => <li key={b.id}><b>{b.title}</b><br /><span className="muted">{b.summary}</span></li>)}</ol>
       <div className="chat">
         {msgs.map((m, i) => <div key={i} className={`bubble ${m.me ? "me" : ""}`}>{m.t}</div>)}

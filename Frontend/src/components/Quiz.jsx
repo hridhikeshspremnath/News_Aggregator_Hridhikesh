@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import Icon from "./Icon";
 
 export default function Quiz({ stats, onDone }) {
   const [open, setOpen] = useState(false);
@@ -32,12 +33,12 @@ export default function Quiz({ stats, onDone }) {
       {open && (
         <div className="quiz-panel">
           <div className="qp-head">
-            <b>🧩 Daily Puzzle</b>
-            <button className="x" onClick={() => setOpen(false)}>✕</button>
+            <b className="qt"><Icon name="grid" size={18} /> Daily Puzzle</b>
+            <button className="x" onClick={() => setOpen(false)}><Icon name="x" size={16} /></button>
           </div>
           <div className="scorecard">
             <div><span>{stats.total_points}</span>points</div>
-            <div><span>🔥 {stats.streak}</span>streak</div>
+            <div><span>{stats.streak}d</span>streak</div>
             <div><span>Lv {lvl}</span>level</div>
           </div>
           <div className="lvl"><i style={{ width: `${prog}%` }} /></div>
@@ -54,7 +55,7 @@ export default function Quiz({ stats, onDone }) {
             </div>
           )}
 
-          {quiz && !result && stats.today_done && <p className="muted center">You've finished today's puzzle ✅<br />See you tomorrow!</p>}
+          {quiz && !result && stats.today_done && <p className="muted center">You've finished today's puzzle<br />See you tomorrow</p>}
 
           {quiz && !result && !stats.today_done && (
             <>
@@ -77,7 +78,7 @@ export default function Quiz({ stats, onDone }) {
         </div>
       )}
       <button className="quiz-fab" onClick={() => setOpen(!open)}>
-        🧩 <span>Daily Puzzle</span> <em>{stats.today_done ? "✓" : "NEW"}</em> <b>{stats.total_points} pts</b>
+        <Icon name="grid" size={18} /> <span>Daily Puzzle</span> <em>{stats.today_done ? "✓" : "NEW"}</em> <b>{stats.total_points} pts</b>
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import Icon from "./Icon";
 
 export function timeAgo(iso) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -32,15 +33,15 @@ export default function ArticleCard({ article: a, saved, onOpen, onSave }) {
           onError={(e) => (e.currentTarget.style.display = "none")} />
       )}
       <div className="bar">
-        <button className="ib" title="Summarize" onClick={summarize} disabled={busy}>{busy ? "⏳" : "✨"}</button>
-        <button className="ib" title="Read" onClick={() => onOpen(a)}>📖</button>
-        <button className={`ib right ${saved ? "on" : ""}`} title="Bookmark" onClick={() => onSave(a)}>{saved ? "🔖" : "🏷️"}</button>
+        <button className="ib" title="Summarize" onClick={summarize} disabled={busy}><Icon name="spark" /></button>
+        <button className="ib" title="Read" onClick={() => onOpen(a)}><Icon name="book" /></button>
+        <button className={`ib right ${saved ? "on" : ""}`} title="Bookmark" onClick={() => onSave(a)}><Icon name="bookmark" fill={saved} /></button>
       </div>
       <div className="cap">
         <h3 onClick={() => onOpen(a)}>{a.title}</h3>
         {bullets ? (
           <div className="summary-box">
-            <div className="sum-title">✨ AI summary</div>
+            <div className="sum-title">AI summary</div>
             <ul>{bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>
           </div>
         ) : <p>{a.description}</p>}

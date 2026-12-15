@@ -4,9 +4,10 @@ import ArticleCard from "./components/ArticleCard";
 import ReaderModal from "./components/ReaderModal";
 import Quiz from "./components/Quiz";
 import LocalBot from "./components/LocalBot";
+import Icon, { Logo } from "./components/Icon";
 
-const CATS = [["all", "Top", "🔥"], ["tech", "Tech", "💻"], ["finance", "Finance", "💹"], ["global", "Global", "🌍"], ["sports", "Sports", "⚽"]];
-const MORE = [["saved", "Saved", "🔖"], ["history", "History", "🕘"], ["local", "Local", "📍"]];
+const CATS = [["all", "Top", "home"], ["tech", "Tech", "cpu"], ["finance", "Finance", "trend"], ["global", "Global", "globe"], ["sports", "Sports", "pulse"], ["local", "Around You", "pin"]];
+const MORE = [["saved", "Saved", "bookmark"], ["history", "History", "clock"]];
 
 export default function App() {
   const [view, setView] = useState("all"); // a category key, or saved/history/local
@@ -20,7 +21,7 @@ export default function App() {
   const [list, setList] = useState([]);
   const [stats, setStats] = useState({ total_points: 0, streak: 0, today_done: false });
   const sentinel = useRef(null);
-  const isFeed = CATS.some(([k]) => k === view);
+  const isFeed = ["all", "tech", "finance", "global", "sports"].includes(view);
 
   const refreshSaved = useCallback(() => api.bookmarks().then((b) => setSaved(new Set(b.map((x) => x.article.id)))).catch(() => {}), []);
   const refreshStats = useCallback(() => api.quizStats().then(setStats).catch(() => {}), []);
@@ -65,7 +66,7 @@ export default function App() {
   ));
   const NavBtn = ([k, l, i]) => (
     <button key={k} className={`nav ${view === k ? "on" : ""}`} onClick={() => { setView(k); window.scrollTo({ top: 0 }); }}>
-      <span className="ico">{i}</span><span className="lbl">{l}</span>
+      <span className="ico"><Icon name={i} /></span><span className="lbl">{l}</span>
     </button>
   );
   const title = [...CATS, ...MORE].find(([k]) => k === view)?.[1];
@@ -73,15 +74,14 @@ export default function App() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="logo">News<span>Flow</span></div>
-        <nav>
-          {CATS.map(NavBtn)}
-          <div className="sep" />
-          {MORE.map(NavBtn)}
-        </nav>
+        <div className="logo"><Logo /><span>NewsFlow</span></div>
+        <nav>{CATS.map(NavBtn)}</nav>
         <div className="me">
-          <div className="avatar">🙂</div>
-          <div><b>You</b><div className="muted">Lv {Math.floor(stats.total_points / 50) + 1} · {stats.total_points} pts</div></div>
+          <div className="me-head">
+            <div className="avatar"><Icon name="user" size={18} /></div>
+            <div><b>You</b><div className="muted">Lv {Math.floor(stats.total_points / 50) + 1} · {stats.total_points} pts</div></div>
+          </div>
+          <div className="me-links">{MORE.map(NavBtn)}</div>
         </div>
       </aside>
 
@@ -92,7 +92,7 @@ export default function App() {
             {cards(items)}
             {error && <p className="err">{error}</p>}
             {loading && <div className="skeleton" />}
-            {!hasMore && !loading && items.length > 0 && <p className="muted center">You're all caught up ✨</p>}
+            {!hasMore && !loading && items.length > 0 && <p className="muted center">You're all caught up</p>}
             <div ref={sentinel} style={{ height: 1 }} />
           </>
         )}
