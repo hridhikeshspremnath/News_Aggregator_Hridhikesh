@@ -1,45 +1,84 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 
-export default function Quiz() {
+export default function Quiz({ stats, onDone }) {
+  const [open, setOpen] = useState(false);
   const [quiz, setQuiz] = useState(null);
-  const [stats, setStats] = useState(null);
+  const [i, setI] = useState(0);
   const [picked, setPicked] = useState({});
   const [result, setResult] = useState(null);
   const [err, setErr] = useState("");
 
-  useEffect(() => { api.quiz().then(setQuiz).catch((e) => setErr(e.message)); api.quizStats().then(setStats); }, [result]);
+  useEffect(() => { if (open && !quiz) api.quiz().then(setQuiz).catch((e) => setErr(e.message)); }, [open, quiz]);
 
+  const pick = (qid, o) => {
+    setPicked((p) => ({ ...p, [qid]: o }));
+    setTimeout(() => setI((x) => Math.min(x + 1, quiz.questions.length)), 250);
+  };
   const submit = async () => {
     try {
       setResult(await api.submitQuiz(Object.entries(picked).map(([question_id, choice]) => ({ question_id, choice }))));
+      onDone();
     } catch (e) { setErr(e.message); }
   };
 
-  if (!quiz) return <p className="muted">{err || "Loading puzzle…"}</p>;
-  const byId = result ? Object.fromEntries(result.results.map((r) => [r.question_id, r])) : {};
+  const lvl = Math.floor(stats.total_points / 50) + 1;
+  const prog = (stats.total_points % 50) * 2; // % of 50
+  const total = quiz?.questions.length || 5;
+  const q = quiz?.questions[i];
 
   return (
-    <section className="panel">
-      <h2>Daily Puzzle</h2>
-      {stats && <p className="stats">🏆 {stats.total_points} pts · 🔥 {stats.streak}-day streak {stats.today_done && "· done today ✓"}</p>}
-      {err && <p className="err">{err}</p>}
-      {result && <p className="score">You scored {result.score}/{result.total} — +{result.points} points!</p>}
-      {quiz.questions.map((q, i) => (
-        <div key={q.id} className="q">
-          <p><b>{i + 1}.</b> {q.question}</p>
-          <div className="opts">
-            {q.options.map((o) => {
-              const r = byId[q.id];
-              const cls = r ? (o === r.answer ? "right" : picked[q.id] === o ? "wrong" : "") : picked[q.id] === o ? "on" : "";
-              return <button key={o} className={cls} disabled={!!result || stats?.today_done} onClick={() => setPicked({ ...picked, [q.id]: o })}>{o}</button>;
-            })}
+    <div className="quiz-dock">
+      {open && (
+        <div className="quiz-panel">
+          <div className="qp-head">
+            <b>🧩 Daily Puzzle</b>
+            <button className="x" onClick={() => setOpen(false)}>✕</button>
           </div>
+          <div className="scorecard">
+            <div><span>{stats.total_points}</span>points</div>
+            <div><span>🔥 {stats.streak}</span>streak</div>
+            <div><span>Lv {lvl}</span>level</div>
+          </div>
+          <div className="lvl"><i style={{ width: `${prog}%` }} /></div>
+
+          {err && <p className="err">{err}</p>}
+          {!quiz && !err && <p className="muted">Loading…</p>}
+
+          {quiz && result && (
+            <div className="done">
+              <div className="big">{result.score}/{result.total}</div>
+              <p>+{result.points} points {result.score === result.total && "· Perfect! 🎉"}</p>
+              <div className="dots">{result.results.map((r) => <b key={r.question_id} className={r.correct ? "ok" : "no"}>{r.correct ? "✓" : "✕"}</b>)}</div>
+              <p className="muted">Come back tomorrow for a new puzzle.</p>
+            </div>
+          )}
+
+          {quiz && !result && stats.today_done && <p className="muted center">You've finished today's puzzle ✅<br />See you tomorrow!</p>}
+
+          {quiz && !result && !stats.today_done && (
+            <>
+              <div className="dots">{quiz.questions.map((x, k) => <b key={x.id} className={picked[x.id] ? "ok" : k === i ? "cur" : ""}>{k + 1}</b>)}</div>
+              {q ? (
+                <div className="qq">
+                  <p>{q.question}</p>
+                  {q.options.map((o) => <button key={o} className={picked[q.id] === o ? "sel" : ""} onClick={() => pick(q.id, o)}>{o}</button>)}
+                  {i > 0 && <button className="link" onClick={() => setI(i - 1)}>← Back</button>}
+                </div>
+              ) : (
+                <div className="qq center">
+                  <p>All answered! Ready?</p>
+                  <button className="primary" onClick={submit} disabled={Object.keys(picked).length < total}>Submit & score</button>
+                  <button className="link" onClick={() => setI(0)}>Review answers</button>
+                </div>
+              )}
+            </>
+          )}
         </div>
-      ))}
-      {!result && !stats?.today_done && (
-        <button className="primary" onClick={submit} disabled={Object.keys(picked).length < quiz.questions.length}>Submit answers</button>
       )}
-    </section>
+      <button className="quiz-fab" onClick={() => setOpen(!open)}>
+        🧩 <span>Daily Puzzle</span> <em>{stats.today_done ? "✓" : "NEW"}</em> <b>{stats.total_points} pts</b>
+      </button>
+    </div>
   );
 }

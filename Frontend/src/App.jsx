@@ -5,12 +5,11 @@ import ReaderModal from "./components/ReaderModal";
 import Quiz from "./components/Quiz";
 import LocalBot from "./components/LocalBot";
 
-const TABS = [["all", "Top"], ["tech", "Tech"], ["finance", "Finance"], ["global", "Global"], ["sports", "Sports"]];
-const VIEWS = [["feed", "Feed"], ["saved", "Saved"], ["history", "History"], ["quiz", "Daily Puzzle"], ["local", "Local"]];
+const CATS = [["all", "Top", "🔥"], ["tech", "Tech", "💻"], ["finance", "Finance", "💹"], ["global", "Global", "🌍"], ["sports", "Sports", "⚽"]];
+const MORE = [["saved", "Saved", "🔖"], ["history", "History", "🕘"], ["local", "Local", "📍"]];
 
 export default function App() {
-  const [view, setView] = useState("feed");
-  const [cat, setCat] = useState("all");
+  const [view, setView] = useState("all"); // a category key, or saved/history/local
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -18,11 +17,14 @@ export default function App() {
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null);
   const [saved, setSaved] = useState(new Set());
-  const [list, setList] = useState([]); // saved / history
+  const [list, setList] = useState([]);
+  const [stats, setStats] = useState({ total_points: 0, streak: 0, today_done: false });
   const sentinel = useRef(null);
+  const isFeed = CATS.some(([k]) => k === view);
 
   const refreshSaved = useCallback(() => api.bookmarks().then((b) => setSaved(new Set(b.map((x) => x.article.id)))).catch(() => {}), []);
-  useEffect(() => { refreshSaved(); }, [refreshSaved]);
+  const refreshStats = useCallback(() => api.quizStats().then(setStats).catch(() => {}), []);
+  useEffect(() => { refreshSaved(); refreshStats(); }, [refreshSaved, refreshStats]);
 
   const load = useCallback(async (category, p) => {
     setLoading(true); setError("");
@@ -34,16 +36,16 @@ export default function App() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { setItems([]); setHasMore(true); load(cat, 1); }, [cat, load]);
+  useEffect(() => { if (isFeed) { setItems([]); setHasMore(true); load(view, 1); } }, [view, isFeed, load]);
 
   useEffect(() => {
-    if (view !== "feed" || !sentinel.current) return;
+    if (!isFeed || !sentinel.current) return;
     const io = new IntersectionObserver((es) => {
-      if (es[0].isIntersecting && hasMore && !loading) load(cat, page + 1);
-    }, { rootMargin: "300px" });
+      if (es[0].isIntersecting && hasMore && !loading) load(view, page + 1);
+    }, { rootMargin: "400px" });
     io.observe(sentinel.current);
     return () => io.disconnect();
-  }, [view, hasMore, loading, page, cat, load]);
+  }, [isFeed, hasMore, loading, page, view, load]);
 
   useEffect(() => {
     if (view === "saved") api.bookmarks().then((d) => setList(d.map((x) => x.article)));
@@ -52,47 +54,53 @@ export default function App() {
 
   const openArticle = (a) => { setOpen(a); api.addHistory(a.id).catch(() => {}); };
   const toggleSave = async (a) => {
-    if (saved.has(a.id)) await api.removeBookmark(a.id); else await api.addBookmark(a.id);
+    const wasSaved = saved.has(a.id);
+    if (wasSaved) await api.removeBookmark(a.id); else await api.addBookmark(a.id);
     await refreshSaved();
-    if (view === "saved") setList((l) => l.filter((x) => saved.has(x.id) ? x.id !== a.id : true));
+    if (view === "saved" && wasSaved) setList((l) => l.filter((x) => x.id !== a.id));
   };
 
   const cards = (arr) => arr.map((a) => (
     <ArticleCard key={a.id} article={a} saved={saved.has(a.id)} onOpen={openArticle} onSave={toggleSave} />
   ));
+  const NavBtn = ([k, l, i]) => (
+    <button key={k} className={`nav ${view === k ? "on" : ""}`} onClick={() => { setView(k); window.scrollTo({ top: 0 }); }}>
+      <span className="ico">{i}</span><span className="lbl">{l}</span>
+    </button>
+  );
+  const title = [...CATS, ...MORE].find(([k]) => k === view)?.[1];
 
   return (
-    <div className="app">
-      <header>
-        <h1>NewsFlow</h1>
-        <nav className="views">
-          {VIEWS.map(([k, l]) => <button key={k} className={view === k ? "on" : ""} onClick={() => setView(k)}>{l}</button>)}
+    <div className="shell">
+      <aside className="side">
+        <div className="logo">News<span>Flow</span></div>
+        <nav>
+          {CATS.map(NavBtn)}
+          <div className="sep" />
+          {MORE.map(NavBtn)}
         </nav>
-      </header>
-
-      {view === "feed" && (
-        <div className="tabs">
-          {TABS.map(([k, l]) => <button key={k} className={cat === k ? "on" : ""} onClick={() => setCat(k)}>{l}</button>)}
+        <div className="me">
+          <div className="avatar">🙂</div>
+          <div><b>You</b><div className="muted">Lv {Math.floor(stats.total_points / 50) + 1} · {stats.total_points} pts</div></div>
         </div>
-      )}
+      </aside>
 
-      <main>
-        {view === "feed" && (
+      <main className="feed">
+        <h2 className="page-title">{title}</h2>
+        {isFeed && (
           <>
-            <div className="grid">{cards(items)}</div>
+            {cards(items)}
             {error && <p className="err">{error}</p>}
-            {loading && <p className="muted">Loading…</p>}
-            {!hasMore && !loading && items.length > 0 && <p className="muted">You're all caught up.</p>}
+            {loading && <div className="skeleton" />}
+            {!hasMore && !loading && items.length > 0 && <p className="muted center">You're all caught up ✨</p>}
             <div ref={sentinel} style={{ height: 1 }} />
           </>
         )}
-        {(view === "saved" || view === "history") && (
-          list.length ? <div className="grid">{cards(list)}</div> : <p className="muted">Nothing here yet.</p>
-        )}
-        {view === "quiz" && <Quiz />}
+        {(view === "saved" || view === "history") && (list.length ? cards(list) : <p className="muted center">Nothing here yet.</p>)}
         {view === "local" && <LocalBot />}
       </main>
 
+      <Quiz stats={stats} onDone={refreshStats} />
       {open && <ReaderModal article={open} saved={saved.has(open.id)} onSave={toggleSave} onClose={() => setOpen(null)} />}
     </div>
   );
