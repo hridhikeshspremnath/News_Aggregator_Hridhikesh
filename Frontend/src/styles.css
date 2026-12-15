@@ -178,8 +178,8 @@ svg { display:block; }
 /* ---------- newspaper page flip ---------- */
 .feed { perspective:1800px; }
 .page { transform-origin:left center; backface-visibility:hidden; }
-.page.flip-next { animation:flipNext .75s cubic-bezier(.2,.7,.2,1) both; }
-.page.flip-prev { transform-origin:right center; animation:flipPrev .75s cubic-bezier(.2,.7,.2,1) both; }
+.page.flip-next { animation:flipNext 1.3s cubic-bezier(.2,.7,.2,1) both; }
+.page.flip-prev { transform-origin:right center; animation:flipPrev 1.3s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes flipNext { 0% { transform:rotateY(-88deg); opacity:0; filter:brightness(.4); } 40% { opacity:1; } 100% { transform:none; filter:none; } }
 @keyframes flipPrev { 0% { transform:rotateY(88deg); opacity:0; filter:brightness(.4); } 40% { opacity:1; } 100% { transform:none; filter:none; } }
 .section-head { margin:2px 0 22px; padding-bottom:14px; border-bottom:1px solid var(--bd); }
